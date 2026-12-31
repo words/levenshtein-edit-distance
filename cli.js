@@ -29,10 +29,15 @@ if (argv.includes('--help') || argv.includes('-h')) {
 } else if (argv.includes('--version') || argv.includes('-v')) {
   console.log(pack.version)
 } else if (argv.length === 0) {
-  process.stdin.resume()
+  let input = ''
   process.stdin.setEncoding('utf8')
   process.stdin.on('data', function (data) {
-    getDistance(String(data).trim())
+    input += String(data)
+  })
+  process.stdin.on('end', function () {
+    if (input) {
+      getDistance(input.trim())
+    }
   })
 } else {
   getDistance(argv.join(' '))

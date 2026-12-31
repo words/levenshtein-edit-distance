@@ -2,6 +2,7 @@ import assert from 'node:assert'
 import util from 'node:util'
 import cp from 'node:child_process'
 import fs from 'node:fs'
+import process from 'node:process'
 import {URL} from 'node:url'
 import {PassThrough} from 'node:stream'
 import test from 'node:test'
@@ -157,6 +158,21 @@ test('cli', async function () {
     input.pipe(subprocess.stdin)
     input.end('sturgeon')
   })
+
+  const chunkedInput = cp.spawnSync(process.execPath, ['cli.js'], {
+    encoding: 'utf8',
+    // A single pipe read cannot contain this entire input.
+    input: ' '.repeat(1024 * 1024) + 'sturgeon,urgently\n'
+  })
+  assert.equal(chunkedInput.status, 0, chunkedInput.stderr)
+  assert.equal(chunkedInput.stdout, '6\n')
+
+  const emptyInput = cp.spawnSync(process.execPath, ['cli.js'], {
+    encoding: 'utf8',
+    input: ''
+  })
+  assert.equal(emptyInput.status, 0, emptyInput.stderr)
+  assert.equal(emptyInput.stdout, '')
 
   const h = await exec('./cli.js -h')
   assert.ok(/\sUsage: levenshtein-edit-distance/.test(h.stdout), '-h')
